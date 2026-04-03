@@ -55,12 +55,13 @@ export default function App() {
     setMessages(newMessages);
     setLoading(true);
     try {
-      const res = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-api-key': PIJO_API_KEY, 'anthropic-version': '2023-06-01' },
-        body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, system: PIJO_SYSTEM_PROMPT, messages: newMessages.map(m => ({ role: m.role, content: m.content })) }),
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + PIJO_API_KEY },
+  body: JSON.stringify({ model: 'gpt-4o-mini', max_tokens: 1000, messages: [{ role: 'system', content: PIJO_SYSTEM_PROMPT }, ...newMessages.map(m => ({ role: m.role, content: m.content }))] }),
+      
       });
-      const data = await res.json();
+      const reply = data.choices?.[0]?.message?.content || 'Bir sorun olustu.';
       const reply = data.content?.map(b => b.text || '').join('') || 'Bir sorun olustu.';
       if (reply.includes('OPEN_APP:')) {
         const match = reply.match(/OPEN_APP:(\w+)/);
