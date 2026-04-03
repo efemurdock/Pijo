@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet, StatusBar, Linking, Alert, Animated, KeyboardAvoidingView, Platform, SafeAreaView } from 'react-native';
 
-const K1 = 'sk-ant-api03-';
-const K2 = 'dCpc6-YLsERlhZJwFxxwOnemiL9g8MHPgb5sXc5Y3E1egtIpx1m1IAxvpbIG7dyBWT_9W7TBtSxeYiq7XwGYFA';
-const K3 = '-36JZJgAA';
+const K1 = 'sk-proj-t';
+const K2 = 'LW6x6GANJu13dSGaUBKhLcN_TOamedTNp6Ad1JsMaHMqH1XHIbKAnn6Z5lRK6QH8A4jShbM5tT3BlbkFJCaW366rzKKzG8L7BHocwPLhNX2h0x0QEO6Khb_Xih5akvbgruwAAPvqP9s';
+const K3 = 'MYhCZPPltEDf8f4A';
 const PIJO_API_KEY = K1 + K2 + K3;
 
 const PIJO_SYSTEM_PROMPT = `Sen P.I.J.O. adinda Turkce konusan kisisel bir yapay zeka asistanisin. Samimi, zeki ve proaktif ol. Cevaplarin kisa ve oz olsun. Uygulama acmak icin OPEN_APP:youtube_music veya OPEN_APP:spotify veya OPEN_APP:whatsapp veya OPEN_APP:maps yaz.`;
