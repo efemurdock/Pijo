@@ -62,7 +62,6 @@ export default function App() {
       
       });
       const reply = data.choices?.[0]?.message?.content || 'Bir sorun olustu.';
-      const reply = data.content?.map(b => b.text || '').join('') || 'Bir sorun olustu.';
       if (reply.includes('OPEN_APP:')) {
         const match = reply.match(/OPEN_APP:(\w+)/);
         if (match) {
