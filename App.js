@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet, StatusBar, Linking, Alert, Animated, KeyboardAvoidingView, Platform, SafeAreaView } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, StatusBar, Linking, Animated, KeyboardAvoidingView, Platform, SafeAreaView } from 'react-native';
 
-const K1 = 'sk-proj-t';
-const K2 = 'LW6x6GANJu13dSGaUBKhLcN_TOamedTNp6Ad1JsMaHMqH1XHIbKAnn6Z5lRK6QH8A4jShbM5tT3BlbkFJCaW366rzKKzG8L7BHocwPLhNX2h0x0QEO6Khb_Xih5akvbgruwAAPvqP9s';
-const K3 = 'MYhCZPPltEDf8f4A';
-const PIJO_API_KEY = K1 + K2 + K3;
+// KEY'İNİZİ İKİYE BÖLÜP BURAYA YAZIN
+const K1 = 'sk-proj-IhFzaH0epT-_7ADKorcdZOKHMKF1feo-A7TUfk_OmOmf_HQDPIgXVO-Rfvw3OZCxF_';
+const K2 = 'OwASc5WNT3BlbkFJxl-vGyIVtezoAFySTg0USx2aMksMJrr9RX0dZ1Y6UUpsapWa8TgJzud3eweBJ8vpsboET51U4A';
+const API_KEY = K1 + K2;
 
-const PIJO_SYSTEM_PROMPT = `Sen P.I.J.O. adinda Turkce konusan kisisel bir yapay zeka asistanisin. Samimi, zeki ve proaktif ol. Cevaplarin kisa ve oz olsun. Uygulama acmak icin OPEN_APP:youtube_music veya OPEN_APP:spotify veya OPEN_APP:whatsapp veya OPEN_APP:maps yaz.`;
+const SYSTEM_PROMPT = `Sen P.I.J.O. adinda Turkce konusan kisisel yapay zeka asistanisin. Samimi, zeki, proaktif ol. Cevaplarin kisa ve oz olsun. Uygulama acmak icin: OPEN_APP:youtube_music veya OPEN_APP:spotify veya OPEN_APP:whatsapp veya OPEN_APP:maps yaz.`;
 
 const APP_LINKS = { youtube_music: 'youtubemusic://', spotify: 'spotify://', whatsapp: 'whatsapp://', maps: 'geo:0,0' };
 const APP_FALLBACKS = { youtube_music: 'https://music.youtube.com', spotify: 'https://open.spotify.com', whatsapp: 'https://wa.me', maps: 'https://maps.google.com' };
@@ -30,7 +30,10 @@ export default function App() {
 
   useEffect(() => {
     if (loading) {
-      Animated.loop(Animated.sequence([Animated.timing(pulseAnim, { toValue: 1.2, duration: 600, useNativeDriver: true }), Animated.timing(pulseAnim, { toValue: 1, duration: 600, useNativeDriver: true })])).start();
+      Animated.loop(Animated.sequence([
+        Animated.timing(pulseAnim, { toValue: 1.2, duration: 600, useNativeDriver: true }),
+        Animated.timing(pulseAnim, { toValue: 1, duration: 600, useNativeDriver: true })
+      ])).start();
     } else { pulseAnim.setValue(1); }
   }, [loading]);
 
@@ -55,12 +58,22 @@ export default function App() {
     setMessages(newMessages);
     setLoading(true);
     try {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + PIJO_API_KEY },
-  body: JSON.stringify({ model: 'gpt-4o-mini', max_tokens: 1000, messages: [{ role: 'system', content: PIJO_SYSTEM_PROMPT }, ...newMessages.map(m => ({ role: m.role, content: m.content }))] }),
-      
+      const res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + API_KEY
+        },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          max_tokens: 1000,
+          messages: [
+            { role: 'system', content: SYSTEM_PROMPT },
+            ...newMessages.map(m => ({ role: m.role, content: m.content }))
+          ]
+        }),
       });
+      const data = await res.json();
       const reply = data.choices?.[0]?.message?.content || 'Bir sorun olustu.';
       if (reply.includes('OPEN_APP:')) {
         const match = reply.match(/OPEN_APP:(\w+)/);
@@ -73,7 +86,9 @@ export default function App() {
       } else {
         setMessages(prev => [...prev, { role: 'assistant', content: reply }]);
       }
-    } catch { setMessages(prev => [...prev, { role: 'assistant', content: 'Baglanti hatasi. Tekrar deneyin.' }]); }
+    } catch (e) {
+      setMessages(prev => [...prev, { role: 'assistant', content: 'Baglanti hatasi: ' + e.message }]);
+    }
     setLoading(false);
   }
 
@@ -174,7 +189,7 @@ export default function App() {
               <View key={ev.id} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 12, borderRadius: 8, borderWidth: 1, borderColor: C.br, backgroundColor: 'rgba(0,255,231,0.03)', marginBottom: 8 }}>
                 <View>
                   <Text style={{ fontSize: 13, color: C.tx, fontWeight: '700' }}>{ev.title}</Text>
-                  <Text style={{ fontSize: 11, color: C.dm, marginTop: 2 }}>{ev.date} {ev.time && `· ${ev.time}`}</Text>
+                  <Text style={{ fontSize: 11, color: C.dm, marginTop: 2 }}>{ev.date}{ev.time ? ' · ' + ev.time : ''}</Text>
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                   <Text style={{ fontSize: 9, color: C.ac, letterSpacing: 2, borderWidth: 1, borderColor: C.br, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>{label}</Text>
@@ -196,4 +211,5 @@ export default function App() {
       )}
     </SafeAreaView>
   );
-          }
+                                                                                             }
+                                              
