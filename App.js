@@ -1,9 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, StatusBar, Linking, Animated, KeyboardAvoidingView, Platform, SafeAreaView } from 'react-native';
 
-// KEY'İNİZİ İKİYE BÖLÜP BURAYA YAZIN
-const K1 = 'sk-proj-IhFzaH0epT-_7ADKorcdZOKHMKF1feo-A7TUfk_OmOmf_HQDPIgXVO-Rfvw3OZCxF_';
-const K2 = 'OwASc5WNT3BlbkFJxl-vGyIVtezoAFySTg0USx2aMksMJrr9RX0dZ1Y6UUpsapWa8TgJzud3eweBJ8vpsboET51U4A';
+const K1 = 'AIzaSyCywY6bzejBk2x';
+const K2 = 'W0GpR9F9ETC7sdb1OnHE';
 const API_KEY = K1 + K2;
 
 const SYSTEM_PROMPT = `Sen P.I.J.O. adinda Turkce konusan kisisel yapay zeka asistanisin. Samimi, zeki, proaktif ol. Cevaplarin kisa ve oz olsun. Uygulama acmak icin: OPEN_APP:youtube_music veya OPEN_APP:spotify veya OPEN_APP:whatsapp veya OPEN_APP:maps yaz.`;
@@ -58,23 +57,16 @@ export default function App() {
     setMessages(newMessages);
     setLoading(true);
     try {
-      const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      const konusma = newMessages.map(m => (m.role === 'user' ? 'Kullanici' : 'P.I.J.O.') + ': ' + m.content).join('\n');
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + API_KEY, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + API_KEY
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: 'gpt-4o-mini',
-          max_tokens: 1000,
-          messages: [
-            { role: 'system', content: SYSTEM_PROMPT },
-            ...newMessages.map(m => ({ role: m.role, content: m.content }))
-          ]
+          contents: [{ parts: [{ text: SYSTEM_PROMPT + '\n\n' + konusma + '\nP.I.J.O.:' }] }]
         }),
       });
       const data = await res.json();
-      const reply = data.choices?.[0]?.message?.content || 'Bir sorun olustu.';
+      const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Bir sorun olustu.';
       if (reply.includes('OPEN_APP:')) {
         const match = reply.match(/OPEN_APP:(\w+)/);
         if (match) {
@@ -87,7 +79,7 @@ export default function App() {
         setMessages(prev => [...prev, { role: 'assistant', content: reply }]);
       }
     } catch (e) {
-      setMessages(prev => [...prev, { role: 'assistant', content: 'Baglanti hatasi: ' + e.message }]);
+      setMessages(prev => [...prev, { role: 'assistant', content: 'Hata: ' + e.message }]);
     }
     setLoading(false);
   }
@@ -211,5 +203,5 @@ export default function App() {
       )}
     </SafeAreaView>
   );
-                                                                                             }
+                                           }
                                               
